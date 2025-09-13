@@ -3,14 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -29,26 +32,52 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
+        // 'password',
         'remember_token',
+        // 'email_verified_at'
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * The attributes that should be cast.
      *
-     * @return array<string, string>
+     * @var array<string, string>
      */
-    protected function casts(): array
+
+    protected $casts = [
+        'email_verified_at' => 'date',
+        'password' => 'hashed',
+    ];
+
+
+    // Casts
+    function roles(): Attribute
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return Attribute::make(
+            get: fn ($value) => explode('|', $value)
+        );
     }
 
-    // relationships
-    public function posts(): HasMany
+
+    // Relations
+
+    function posts()
     {
+        // $this means the single user
         return $this->hasMany(Post::class);
+    }
+
+    function reactions()
+    {
+        return $this->hasMany(Reaction::class);
+    }
+
+    function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    function replies()
+    {
+        return $this->hasMany(Reply::class);
     }
 }

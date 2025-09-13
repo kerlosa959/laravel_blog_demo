@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\PostStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,10 +19,10 @@ class PostFactory extends Factory
     public function definition(): array
     {
         return [
-            'title'=> fake()->sentence(),
-            'body'=> fake()->sentence(50),
-            'user_id'=> User::all()->random()->id,
-            'thumbnail'=> fake()->imageUrl(),
+            'title' => fake()->text(180),
+            'body' => fake()->paragraph(1),
+            'user_id' => User::all()->random()->id,
+            'post_status_id' => PostStatus::all()->random()->id,
         ];
     }
 }
